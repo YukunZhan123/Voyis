@@ -40,6 +40,10 @@ Start each component in a separate terminal:
 
 Stop any component with Ctrl+C.
 
+## Architecture
+
+![System Architecture](system.svg)
+
 ## Query Database
 
 ```bash

@@ -1,10 +1,10 @@
-#include <iostream>
-#include <vector>
-#include <csignal>
 #include <atomic>
-#include <sqlite3.h>
-#include <opencv2/opencv.hpp>
+#include <csignal>
+#include <iostream>
 #include <opencv2/features2d.hpp>
+#include <opencv2/opencv.hpp>
+#include <sqlite3.h>
+#include <vector>
 
 std::atomic<bool> g_running(true);
 
@@ -58,7 +58,8 @@ public:
 
     ImageData data;
     if (sqlite3_step(stmt) == SQLITE_ROW) {
-      data.image_id = reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0));
+      data.image_id =
+          reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0));
 
       const void *blob = sqlite3_column_blob(stmt, 1);
       int blob_size = sqlite3_column_bytes(stmt, 1);
@@ -69,13 +70,14 @@ public:
       data.height = sqlite3_column_int(stmt, 3);
     } else {
       sqlite3_finalize(stmt);
-      throw std::runtime_error("Image with id " + std::to_string(idx) + " not found");
+      throw std::runtime_error("Image with id " + std::to_string(idx) +
+                               " not found");
     }
     sqlite3_finalize(stmt);
 
     // Get keypoints
-    const char *kp_sql =
-        "SELECT x, y, size, angle, response, octave FROM keypoints WHERE image_id = ?";
+    const char *kp_sql = "SELECT x, y, size, angle, response, octave FROM "
+                         "keypoints WHERE image_id = ?";
 
     rc = sqlite3_prepare_v2(db_, kp_sql, -1, &stmt, nullptr);
     if (rc != SQLITE_OK) {
@@ -106,7 +108,8 @@ private:
 
 int main(int argc, char *argv[]) {
   if (argc != 3) {
-    std::cerr << "Usage: " << argv[0] << " <database_path> <image_id>" << std::endl;
+    std::cerr << "Usage: " << argv[0] << " <database_path> <image_id>"
+              << std::endl;
     std::cerr << "Example: " << argv[0] << " image_data.db 1" << std::endl;
     return 1;
   }
@@ -136,12 +139,12 @@ int main(int argc, char *argv[]) {
 
     // Draw keypoints
     cv::Mat output;
-    cv::drawKeypoints(image, data.keypoints, output,
-                      cv::Scalar(0, 255, 0),
+    cv::drawKeypoints(image, data.keypoints, output, cv::Scalar(-1),
                       cv::DrawMatchesFlags::DRAW_RICH_KEYPOINTS);
 
     // Display
-    std::string window_name = "SIFT Viewer - " + data.image_id + " (Press Ctrl+C to exit)";
+    std::string window_name =
+        "SIFT Viewer - " + data.image_id + " (Press Ctrl+C to exit)";
     cv::namedWindow(window_name, cv::WINDOW_NORMAL);
     cv::imshow(window_name, output);
 
@@ -151,7 +154,7 @@ int main(int argc, char *argv[]) {
     // Wait for Ctrl+C
     while (g_running) {
       int key = cv::waitKey(100);
-      if (key == 27 || key == 'q' || key == 'Q') {  // ESC or Q key
+      if (key == 27 || key == 'q' || key == 'Q') { // ESC or Q key
         break;
       }
     }

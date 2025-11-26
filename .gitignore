@@ -46,17 +46,3 @@ Makefile
 !CMakeLists.txt
 !cmake/*.cmake
 
-# Test results
-Testing/
-test_results/
-test_logs/
-test_dbs/
-
-# Logs
-*.log
-
-# Demo video (will be uploaded separately)
-*.mp4
-*.avi
-*.mov
-
